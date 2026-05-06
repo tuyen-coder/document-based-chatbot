@@ -1,10 +1,12 @@
-# ChatbotAI PDF Ingestion
+# ChatbotAI PDF Chatbot
 
-This project currently builds the first three pieces of a PDF-grounded chatbot:
+This project builds a PDF-grounded chatbot pipeline:
 
 1. PDF text extraction
 2. Chunking extracted text into retrieval-sized passages
 3. Embedding those chunks for later semantic search
+4. Searching stored embeddings with cosine similarity
+5. Generating answers from the top matching document chunks
 
 ## Setup
 
@@ -41,6 +43,28 @@ For a quick pipeline check without calling the embedding API:
 chatbotai-ingest path/to/document.pdf --out data/chunks.jsonl --no-embeddings
 ```
 
-## Next Step
+## Search Embedded Chunks
 
-The next layer should load the JSONL file, compute similarity between a user question embedding and stored chunk embeddings, then pass the top matching chunks into a chat model as context.
+```bash
+chatbotai-search data/document_embeddings.jsonl "What does the document say about refunds?"
+```
+
+Useful options:
+
+```bash
+chatbotai-search data/document_embeddings.jsonl \
+  "What does the document say about refunds?" \
+  --top-k 3 \
+  --embedding-model text-embedding-3-small
+```
+
+## Generate An Answer
+
+```bash
+chatbotai-search data/document_embeddings.jsonl \
+  "What does the document say about refunds?" \
+  --answer \
+  --chat-model gpt-5-mini
+```
+
+The answer generator is instructed to answer only from the retrieved document context and to say when the answer is not present.

@@ -22,6 +22,7 @@ dev = [
 
 [project.scripts]
 chatbotai-ingest = "chatbotai.cli.ingest:main"
+chatbotai-search = "chatbotai.cli.search:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
